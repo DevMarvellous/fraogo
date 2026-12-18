@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import {
-  ArrowRight, Package, Truck, BriefcaseBusiness, ShieldCheck,
-  Globe2, ClipboardList, MapPin, Search, CheckCircle2,
+  ArrowRight, Package, Truck, BriefcaseBusiness,
+  Globe2, ClipboardList, Search, CheckCircle2,
 } from 'lucide-react'
 import type { Metadata } from 'next'
 import { company } from '@/content'
@@ -92,7 +92,7 @@ const capabilities = [
 
 export default function HomePage() {
   return (
-    <main className="bg-white text-[#13233D]">
+    <div className="bg-white text-[#13233D]">
       {/* HERO */}
       <section className="relative overflow-hidden bg-[#F5F7FA]">
         <div className="section-container grid min-h-[660px] items-center gap-12 py-24 lg:grid-cols-[0.94fr_1.06fr] lg:py-28">
@@ -252,6 +252,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   )
 }
