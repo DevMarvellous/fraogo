@@ -178,3 +178,68 @@ model BlogPost {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 }
+
+model CampusDeliveryRequest {
+  id                 String               @id @default(cuid())
+  trackingNumber     String               @unique
+  collectionPin      String               @default("0000")
+  studentName        String
+  studentEmail       String
+  studentPhone       String
+  universityId       String
+  universityName     String
+  universityState    String
+  campusDropoffPoint String
+  hostelOrHall       String?
+  pickupSourceType   String               @default("home_sender") // "home_sender" | "park_waybill" | "online_vendor"
+  pickupOrigin       String
+  senderName         String
+  senderPhone        String
+  packageCategory    String
+  packageDescription String
+  isFragile          Boolean              @default(false)
+  weightKg           Float                // declared weight in kg
+  verifiedWeightKg   Float?               // scale-verified weight at intake
+  baseFee            Float
+  ratePerKg          Float
+  estimatedPrice     Float
+  finalPrice         Float?
+  paymentMethod      String               @default("pay_on_delivery") // "pay_online" | "pay_on_delivery"
+  paymentProvider    String?              // "paystack" | "pocketfi" | "sandbox" | "manual"
+  amountPaid         Float                @default(0)
+  paymentStatus      String               @default("unpaid_cod") // "unpaid_cod" | "awaiting_online" | "partial_due" | "paid"
+  status             String               @default("pending") // "pending" | "confirmed" | "in_transit" | "at_campus_gate" | "delivered" | "cancelled"
+  adminNote          String?
+  consentGiven       Boolean              @default(true)
+  payments           PaymentTransaction[]
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+}
+
+model PaymentTransaction {
+  id               String                @id @default(cuid())
+  reference        String                @unique
+  campusDeliveryId String
+  campusDelivery   CampusDeliveryRequest @relation(fields: [campusDeliveryId], references: [id], onDelete: Cascade)
+  provider         String                // "paystack" | "pocketfi" | "sandbox" | "manual_cod"
+  channel          String?               // "bank_transfer" | "card" | "cash_pos"
+  amount           Float                 // in Naira (NGN)
+  status           String                @default("pending") // "pending" | "success" | "failed"
+  payerEmail       String
+  checkoutUrl      String?
+  metadata         Json?
+  paidAt           DateTime?
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+}
+
+model CampusPricingSetting {
+  id                  String   @id @default("default")
+  useUniformRates     Boolean  @default(false)
+  defaultBaseFee      Float    @default(2500)
+  defaultRatePerKg    Float    @default(850)
+  minWeightKg         Float    @default(0.5)
+  maxWeightKg         Float    @default(50)
+  universityOverrides Json?
+  updatedAt           DateTime @updatedAt
+}

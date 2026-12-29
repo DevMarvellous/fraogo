@@ -3,6 +3,7 @@
 import { prisma } from '@/lib/db'
 import { deletePortfolioImage } from '@/lib/storage'
 import { revalidatePath } from 'next/cache'
+import { verifyAdminSession } from '@/lib/auth'
 
 export async function validateMagicLink(token: string) {
   const magicLink = await prisma.vendorMagicLink.findUnique({
@@ -17,7 +18,19 @@ export async function validateMagicLink(token: string) {
   return { valid: true, vendor: magicLink.vendor }
 }
 
-export async function addVendorImage(vendorId: string, url: string, fileName?: string) {
+async function authorizeVendorMutation(vendorId: string, token?: string): Promise<boolean> {
+  const admin = await verifyAdminSession()
+  if (admin) return true
+  if (!token) return false
+  const result = await validateMagicLink(token)
+  return Boolean(result.valid && result.vendor?.id === vendorId)
+}
+
+export async function addVendorImage(vendorId: string, url: string, fileName?: string, token?: string) {
+  if (!(await authorizeVendorMutation(vendorId, token))) {
+    return { success: false, error: 'Unauthorized' }
+  }
+
   // Check total image limit (50)
   const count = await prisma.vendorImage.count({ where: { vendorId } })
   if (count >= 50) {
@@ -36,7 +49,11 @@ export async function addVendorImage(vendorId: string, url: string, fileName?: s
   }
 }
 
-export async function deleteVendorImageAction(imageId: string, vendorId: string, storagePath: string) {
+export async function deleteVendorImageAction(imageId: string, vendorId: string, storagePath: string, token?: string) {
+  if (!(await authorizeVendorMutation(vendorId, token))) {
+    return { success: false, error: 'Unauthorized' }
+  }
+
   try {
     // Verify ownership
     const image = await prisma.vendorImage.findFirst({

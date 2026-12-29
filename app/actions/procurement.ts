@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { prisma } from '@/lib/db'
 import { sendProcurementConfirmation } from '@/lib/email'
 import { revalidatePath } from 'next/cache'
+import { requireAdminSession } from '@/lib/auth'
 
 const itemSchema = z.object({
   name: z.string().min(1, 'Item name is required'),
@@ -67,6 +68,7 @@ export async function submitProcurementOrder(data: ProcurementFormData) {
 }
 
 export async function getProcurementOrders(status?: string) {
+  await requireAdminSession()
   return prisma.procurementOrder.findMany({
     where: status ? { status } : undefined,
     orderBy: { createdAt: 'desc' },
@@ -74,8 +76,11 @@ export async function getProcurementOrders(status?: string) {
 }
 
 export async function updateProcurementStatus(id: string, status: string) {
-  return prisma.procurementOrder.update({
+  await requireAdminSession()
+  const updated = await prisma.procurementOrder.update({
     where: { id },
     data: { status },
   })
+  revalidatePath('/admin/orders')
+  return updated
 }

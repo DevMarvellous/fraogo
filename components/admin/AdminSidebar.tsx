@@ -6,7 +6,7 @@ import { useState } from 'react'
 import {
   LayoutDashboard, Package, Truck, MoveRight, ShoppingBag, Users,
   UserCheck, FileText, LogOut, Menu, X, ChevronRight, MapPin,
-  MessageSquare, BookOpen,
+  MessageSquare, BookOpen, GraduationCap,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { adminLogout } from '@/app/actions/auth'
@@ -33,10 +33,11 @@ const navGroups: NavGroup[] = [
   {
     label: 'Requests',
     items: [
-      { label: 'Procurement', href: '/admin/orders',         icon: Package },
-      { label: 'Logistics',   href: '/admin/deliveries',     icon: Truck },
-      { label: 'Relocations', href: '/admin/relocations',    icon: MoveRight },
-      { label: 'Supply Orders',href: '/admin/supply-orders', icon: ShoppingBag },
+      { label: 'Campus Delivery', href: '/admin/campus-deliveries', icon: GraduationCap },
+      { label: 'Procurement',     href: '/admin/orders',            icon: Package },
+      { label: 'Logistics',       href: '/admin/deliveries',        icon: Truck },
+      { label: 'Relocations',     href: '/admin/relocations',       icon: MoveRight },
+      { label: 'Supply Orders',   href: '/admin/supply-orders',     icon: ShoppingBag },
     ],
   },
   {
@@ -66,31 +67,18 @@ interface SidebarContentProps {
 const SidebarContent = ({ pathname, setMobileOpen, handleLogout }: SidebarContentProps) => {
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname.startsWith(href)
-  const [logoError, setLogoError] = useState(false)
 
   return (
     <div className="flex flex-col h-full">
       {/* Logo */}
       <div className="px-5 py-5 border-b border-white/10 flex-shrink-0">
         <Link href="/" className="flex items-center gap-2.5">
-          {logoError ? (
-            <span className="flex items-center gap-1.5">
-              <span className="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center text-white font-black text-xs">F</span>
-              <span className="text-white font-black text-base">FRAOGO</span>
-            </span>
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src="/logo/logo-white.png"
-              alt="Fraogo"
-              width={100}
-              height={30}
-              className="object-contain"
-              onError={() => setLogoError(true)}
-            />
-          )}
+          <span className="flex items-center gap-2">
+            <span className="w-8 h-8 rounded-lg bg-white/15 border border-white/20 flex items-center justify-center text-white font-black text-sm">F</span>
+            <span className="text-white font-black text-lg tracking-tight">FRAOGO</span>
+          </span>
         </Link>
-        <p className="text-white/40 text-xs mt-1 pl-0.5">Admin Panel</p>
+        <p className="text-[#9CB9EA] text-xs mt-1 pl-0.5">Operations Console</p>
       </div>
 
       {/* Nav groups */}
@@ -107,11 +95,11 @@ const SidebarContent = ({ pathname, setMobileOpen, handleLogout }: SidebarConten
                   className={cn(
                     'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all',
                     isActive(item.href, item.exact)
-                      ? 'bg-white text-[#0E2A82] shadow-soft'
-                      : 'text-white/65 hover:text-white hover:bg-white/10'
+                      ? 'bg-[#F5F2EA] text-[#0C1829] shadow-soft'
+                      : 'text-white/70 hover:text-white hover:bg-white/10'
                   )}
                 >
-                  <item.icon className="w-4 h-4 flex-shrink-0" />
+                  <item.icon className={cn('w-4 h-4 flex-shrink-0', isActive(item.href, item.exact) && 'text-[#C23B11]')} />
                   <span className="flex-1">{item.label}</span>
                   {isActive(item.href, item.exact) && <ChevronRight className="w-3.5 h-3.5 opacity-60" />}
                 </Link>
@@ -146,7 +134,7 @@ export default function AdminSidebar() {
       {/* Desktop sidebar */}
       <aside
         className="hidden lg:flex flex-col w-64 fixed left-0 top-0 h-screen"
-        style={{ background: 'linear-gradient(180deg, #0E2A82 0%, #070F2B 100%)' }}
+        style={{ background: '#0C1829' }}
       >
         <SidebarContent pathname={pathname} setMobileOpen={setMobileOpen} handleLogout={handleLogout} />
       </aside>
@@ -155,7 +143,7 @@ export default function AdminSidebar() {
       <button
         onClick={() => setMobileOpen(true)}
         className="lg:hidden fixed top-4 left-4 z-40 w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-elevated"
-        style={{ background: '#1B4AD4' }}
+        style={{ background: '#0C1829' }}
         aria-label="Open menu"
       >
         <Menu className="w-5 h-5" />
@@ -167,7 +155,7 @@ export default function AdminSidebar() {
           <div className="absolute inset-0 bg-black/50" onClick={() => setMobileOpen(false)} />
           <aside
             className="relative w-72 h-full flex flex-col animate-slide-in-right"
-            style={{ background: 'linear-gradient(180deg, #0E2A82 0%, #070F2B 100%)' }}
+            style={{ background: '#0C1829' }}
           >
             <button
               onClick={() => setMobileOpen(false)}

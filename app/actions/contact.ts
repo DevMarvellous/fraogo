@@ -2,8 +2,9 @@
 
 import { z } from 'zod'
 import { prisma } from '@/lib/db'
-import { sendEmail } from '@/lib/email'
+import { sendEmail, escapeHtml } from '@/lib/email'
 import { revalidatePath } from 'next/cache'
+import { requireAdminSession } from '@/lib/auth'
 
 const contactSchema = z.object({
   name:    z.string().min(2, 'Name is required'),
@@ -42,13 +43,13 @@ export async function submitContactForm(data: ContactFormData) {
           </div>
           <div style="background:#fff;padding:32px;border:1px solid #e5e7eb;border-top:0;border-radius:0 0 8px 8px">
             <table style="width:100%;border-collapse:collapse;font-size:14px">
-              <tr><td style="padding:8px 12px;font-weight:600;background:#f9fafb;width:30%;border:1px solid #e5e7eb">Name</td><td style="padding:8px 12px;border:1px solid #e5e7eb">${name}</td></tr>
-              <tr><td style="padding:8px 12px;font-weight:600;background:#f9fafb;border:1px solid #e5e7eb">Email</td><td style="padding:8px 12px;border:1px solid #e5e7eb">${email}</td></tr>
-              ${phone ? `<tr><td style="padding:8px 12px;font-weight:600;background:#f9fafb;border:1px solid #e5e7eb">Phone</td><td style="padding:8px 12px;border:1px solid #e5e7eb">${phone}</td></tr>` : ''}
-              <tr><td style="padding:8px 12px;font-weight:600;background:#f9fafb;border:1px solid #e5e7eb">Subject</td><td style="padding:8px 12px;border:1px solid #e5e7eb">${subject}</td></tr>
-              <tr><td style="padding:8px 12px;font-weight:600;background:#f9fafb;border:1px solid #e5e7eb;vertical-align:top">Message</td><td style="padding:8px 12px;border:1px solid #e5e7eb;white-space:pre-wrap">${message}</td></tr>
+              <tr><td style="padding:8px 12px;font-weight:600;background:#f9fafb;width:30%;border:1px solid #e5e7eb">Name</td><td style="padding:8px 12px;border:1px solid #e5e7eb">${escapeHtml(name)}</td></tr>
+              <tr><td style="padding:8px 12px;font-weight:600;background:#f9fafb;border:1px solid #e5e7eb">Email</td><td style="padding:8px 12px;border:1px solid #e5e7eb">${escapeHtml(email)}</td></tr>
+              ${phone ? `<tr><td style="padding:8px 12px;font-weight:600;background:#f9fafb;border:1px solid #e5e7eb">Phone</td><td style="padding:8px 12px;border:1px solid #e5e7eb">${escapeHtml(phone)}</td></tr>` : ''}
+              <tr><td style="padding:8px 12px;font-weight:600;background:#f9fafb;border:1px solid #e5e7eb">Subject</td><td style="padding:8px 12px;border:1px solid #e5e7eb">${escapeHtml(subject)}</td></tr>
+              <tr><td style="padding:8px 12px;font-weight:600;background:#f9fafb;border:1px solid #e5e7eb;vertical-align:top">Message</td><td style="padding:8px 12px;border:1px solid #e5e7eb;white-space:pre-wrap">${escapeHtml(message)}</td></tr>
             </table>
-            <p style="margin-top:20px"><a href="${process.env.NEXTAUTH_URL}/admin/contacts" style="background:#1B4AD4;color:#fff;padding:10px 20px;text-decoration:none;border-radius:6px;display:inline-block">View in Admin Panel</a></p>
+            <p style="margin-top:20px"><a href="${process.env.NEXTAUTH_URL ?? ''}/admin/contacts" style="background:#1B4AD4;color:#fff;padding:10px 20px;text-decoration:none;border-radius:6px;display:inline-block">View in Admin Panel</a></p>
           </div>
         </div>
       `,
@@ -63,6 +64,7 @@ export async function submitContactForm(data: ContactFormData) {
 }
 
 export async function getContactInquiries(status?: string) {
+  await requireAdminSession()
   return prisma.contactInquiry.findMany({
     where: status && status !== 'all' ? { status } : undefined,
     orderBy: { createdAt: 'desc' },
@@ -70,6 +72,7 @@ export async function getContactInquiries(status?: string) {
 }
 
 export async function markContactRead(id: string, status: 'read' | 'responded') {
+  await requireAdminSession()
   await prisma.contactInquiry.update({ where: { id }, data: { status } })
   revalidatePath('/admin/contacts')
 }

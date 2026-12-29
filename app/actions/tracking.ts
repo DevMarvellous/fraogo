@@ -3,16 +3,11 @@
 import { z } from 'zod'
 import { prisma } from '@/lib/db'
 import { revalidatePath } from 'next/cache'
-
-function generateTrackingNumber(): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  let code = ''
-  for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)]
-  return `FRG-${code}`
-}
+import { requireAdminSession } from '@/lib/auth'
+import { generateTrackingNumber } from '@/lib/trackingCode'
 
 const createSchema = z.object({
-  serviceType:   z.enum(['procurement', 'logistics-local', 'logistics-abroad', 'supply', 'vendor-service']),
+  serviceType:   z.enum(['campus-delivery', 'procurement', 'logistics-local', 'logistics-abroad', 'supply', 'vendor-service']),
   customerName:  z.string().min(2),
   customerEmail: z.string().email().optional().or(z.literal('')),
   description:   z.string().min(3),
@@ -31,6 +26,7 @@ export type CreateTrackingData = z.infer<typeof createSchema>
 export type TrackingUpdateData = z.infer<typeof updateSchema>
 
 export async function createTrackingRecord(data: CreateTrackingData) {
+  await requireAdminSession()
   const parsed = createSchema.safeParse(data)
   if (!parsed.success) return { success: false, error: parsed.error.flatten().fieldErrors }
 
@@ -64,6 +60,7 @@ export async function createTrackingRecord(data: CreateTrackingData) {
 }
 
 export async function addTrackingUpdate(data: TrackingUpdateData) {
+  await requireAdminSession()
   const parsed = updateSchema.safeParse(data)
   if (!parsed.success) return { success: false, error: parsed.error.flatten().fieldErrors }
 
@@ -85,6 +82,7 @@ export async function addTrackingUpdate(data: TrackingUpdateData) {
     ])
 
     revalidatePath('/admin/tracking')
+    revalidatePath('/track')
     return { success: true }
   } catch (error) {
     console.error('[Tracking] Update error:', error)
@@ -94,13 +92,29 @@ export async function addTrackingUpdate(data: TrackingUpdateData) {
 
 export async function lookupTracking(trackingNumber: string) {
   const normalized = trackingNumber.trim().toUpperCase()
-  return prisma.trackingRecord.findUnique({
-    where:   { trackingNumber: normalized },
-    include: { updates: { orderBy: { createdAt: 'asc' } } },
-  })
+  try {
+    return await prisma.trackingRecord.findUnique({
+      where: { trackingNumber: normalized },
+      select: {
+        id: true,
+        trackingNumber: true,
+        serviceType: true,
+        customerName: true,
+        description: true,
+        currentStatus: true,
+        createdAt: true,
+        updatedAt: true,
+        updates: { orderBy: { createdAt: 'asc' } },
+      },
+    })
+  } catch (error) {
+    console.error('[Tracking] Lookup error:', error)
+    return null
+  }
 }
 
 export async function getAllTrackingRecords() {
+  await requireAdminSession()
   return prisma.trackingRecord.findMany({
     include: { updates: { orderBy: { createdAt: 'desc' }, take: 1 } },
     orderBy: { createdAt: 'desc' },

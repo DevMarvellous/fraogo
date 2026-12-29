@@ -27,24 +27,21 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center"
-      style={{ background: 'linear-gradient(135deg, #0E2A82 0%, #070F2B 100%)' }}
-    >
+    <div className="min-h-screen flex items-center justify-center bg-[#0C1829]">
       <div className="w-full max-w-sm px-4">
         {/* Card */}
-        <div className="bg-white rounded-2xl shadow-elevated overflow-hidden">
+        <div className="bg-[#FAF8F3] border border-white/15 rounded-2xl shadow-elevated overflow-hidden">
           {/* Header */}
-          <div className="p-8 pb-6 text-center" style={{ background: 'linear-gradient(135deg, #0E2A82, #1B4AD4)' }}>
-            <div className="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center mx-auto mb-3">
-              <Lock className="w-7 h-7 text-white" />
+          <div className="p-8 pb-6 text-center bg-[#091220] border-b border-white/10">
+            <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center mx-auto mb-3">
+              <Lock className="w-6 h-6 text-[#F69373]" />
             </div>
-            <h1 className="text-2xl font-black text-white">Admin Login</h1>
-            <p className="text-white/60 text-sm mt-1">FRAOGO Internal Panel</p>
+            <h1 className="font-display text-2xl font-bold text-[#F5F2EA]">Operations Console</h1>
+            <p className="text-[#9AA9BF] text-xs mt-1">FRAOGO Staff Sign-In</p>
           </div>
 
           {/* Form */}
-          <form ref={formRef} onSubmit={handleSubmit} className="p-8 space-y-5">
+          <form ref={formRef} onSubmit={handleSubmit} className="p-7 space-y-5 bg-white">
             <div>
               <label className="form-label" htmlFor="admin-email">Email Address</label>
               <div className="relative">
@@ -56,7 +53,7 @@ export default function AdminLoginPage() {
                   required
                   autoComplete="email"
                   className="form-input pl-10"
-                  placeholder="admin@fraogo.com"
+                  placeholder="hello@fraogo.com"
                 />
               </div>
             </div>

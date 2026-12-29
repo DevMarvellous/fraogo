@@ -1,154 +1,200 @@
 import Link from 'next/link'
-import { Package, Truck, Wrench, ArrowRight, CheckCircle2, ChevronRight } from 'lucide-react'
+import {
+  Package,
+  Truck,
+  Wrench,
+  ArrowRight,
+  CheckCircle2,
+  ChevronRight,
+  GraduationCap,
+} from 'lucide-react'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Our Services',
-  description: 'Fraogo offers procurement (local & international sourcing), logistics (freight & transport), and general services (vendor marketplace & supplies).',
+  title: 'Operations & Services',
+  description:
+    'Fraogo operates four coordinated Nigerian desks: student campus parcel waybills, domestic & overseas procurement, freight & cargo transport, and vetted vendor supplies.',
 }
 
 const services = [
   {
-    id: 'procurement',
-    icon: Package,
-    title: 'Procurement',
-    subtitle: 'Local & International Sourcing',
+    id: 'campus-delivery',
+    code: 'DESK 01',
+    icon: GraduationCap,
+    title: 'Student Campus Waybills',
     description:
-      'Tell us exactly what you need to buy — whether it\'s within Nigeria or from anywhere in the world. Our team sources the item, handles documentation, and gets it to you.',
-    whoFor: ['Businesses buying raw materials or finished goods', 'Individuals needing specific products', 'Companies with import requirements'],
+      'Route care boxes from home, interstate motor park waybills, or online vendor orders straight to 14 Nigerian university gates with Pay on Delivery or Instant Online Checkout.',
+    whoFor: [
+      'University students receiving parcels from parents or online stores',
+      'Parents sending dry provisions, books, or gadgets to campus',
+      'Students with waybills waiting at GIGM, Peace Mass, Jibowu, or Utako parks',
+    ],
     process: [
-      'Fill out the procurement form with what you need',
-      'We review your request and contact you within 24–48 hours',
-      'We source, negotiate, and handle all paperwork',
-      'You receive your goods at the agreed delivery point',
+      'Select your destination university and preview the live per-kg tariff',
+      'Choose Pay on Delivery or Instant Online Checkout and get an FRG waybill + 4-digit Release PIN',
+      'Fraogo verifies parcel weight on our intake scale and updates your online ledger',
+      'Present student ID and your 4-digit Release PIN at the campus gate desk',
     ],
     options: [
-      { label: 'Nigeria Orders',       href: '/procurement/nigeria',       desc: 'Source products from within Nigeria' },
-      { label: 'International Orders', href: '/procurement/international', desc: 'Import from anywhere in the world' },
+      { label: 'Issue Campus Waybill', href: '/campus-delivery' },
+      { label: 'Track / Pay Balance', href: '/track' },
     ],
-    bg: 'from-[#0E2A82] to-[#1B4AD4]',
+  },
+  {
+    id: 'procurement',
+    code: 'DESK 02',
+    icon: Package,
+    title: 'Domestic & Overseas Procurement',
+    description:
+      'Submit item specifications and quantities for Nigerian market sourcing or international supplier purchasing. Fraogo coordinates quotes, documentation, and dispatch.',
+    whoFor: [
+      'Businesses buying raw materials, equipment, or finished inventory',
+      'Individuals sourcing specialized products locally or from abroad',
+      'Organizations consolidating multi-item purchase orders',
+    ],
+    process: [
+      'Add item specifications and delivery mode to your procurement cart',
+      'Our sourcing desk confirms availability and pricing within 24–48 hours',
+      'Fraogo handles supplier settlement, inspection, and import documentation',
+      'Receive your goods via hub pickup or direct dispatch',
+    ],
+    options: [
+      { label: 'Nigeria Sourcing', href: '/procurement/nigeria' },
+      { label: 'International Sourcing', href: '/procurement/international' },
+    ],
   },
   {
     id: 'logistics',
+    code: 'DESK 03',
     icon: Truck,
-    title: 'Logistics',
-    subtitle: 'Freight & Transportation',
+    title: 'Parcel Freight & Cargo Trucks',
     description:
-      'Need to ship something internationally or move cargo within Nigeria? Describe what you need to move and where — we coordinate the right transport solution.',
-    whoFor: ['Businesses shipping goods internationally', 'Individuals sending items abroad', 'Companies needing cargo transport within Nigeria'],
+      'Dispatch parcels across Nigerian states or internationally, and book dedicated cargo vehicles for commercial loads and household/office relocations.',
+    whoFor: [
+      'Businesses and individuals shipping parcels abroad',
+      'Companies moving commercial loads between Nigerian cities',
+      'Households or offices booking dedicated relocation trucks',
+    ],
     process: [
-      'Submit your logistics request with item details and destination',
-      'Our team contacts you to confirm route, timeline, and pricing',
-      'We coordinate the appropriate transport and freight solution',
-      'Your goods are delivered and you receive a tracking number',
+      'Submit parcel weight, pickup origin, and destination details',
+      'Our dispatch desk confirms routing, inspection schedule, and tariff',
+      'Appropriate freight carrier or dedicated truck is assigned',
+      'Follow shipment progress online via your FRG waybill code',
     ],
     options: [
-      { label: 'Send Abroad',     href: '/logistics/delivery',   desc: 'International shipping and freight' },
-      { label: 'Local Transport', href: '/logistics/relocation', desc: 'Cargo transport within Nigeria' },
+      { label: 'Parcel & Overseas Freight', href: '/logistics/delivery' },
+      { label: 'Cargo & Relocation Trucks', href: '/logistics/relocation' },
     ],
-    bg: 'from-[#0a2060] to-[#0E2A82]',
   },
   {
     id: 'general-services',
+    code: 'DESK 04',
     icon: Wrench,
-    title: 'General Services',
-    subtitle: 'Vendors & Supplies',
+    title: 'Wholesale Supplies & Vetted Vendors',
     description:
-      'Find verified vendors for your events, or order bulk supplies delivered to your location. Vendors register and list their services — you browse and send a hire request.',
-    whoFor: ['Event organisers and planners', 'Businesses needing bulk supplies', 'Individuals looking for professional service providers'],
+      'Schedule wholesale deliveries of water, beverages, and operational supplies, or hire verified event and project service providers mediated safely by Fraogo.',
+    whoFor: [
+      'Corporate offices and event planners ordering bulk beverages & supplies',
+      'Clients hiring vetted catering, event space, or protocol vendors',
+      'Verified Nigerian service providers joining the Fraogo vendor network',
+    ],
     process: [
-      'Browse our catalogue of verified vendors',
-      'Submit a hire request with your event details',
-      'We coordinate with the vendor and confirm with you',
-      'Service is rendered; supplies are delivered',
+      'Select bulk supply quantities or browse verified vendor portfolios',
+      'Submit your target delivery or event date',
+      'Fraogo confirms availability and mediates payment safely',
+      'Supplies arrive on schedule or vendor service is fulfilled',
     ],
     options: [
-      { label: 'Browse & Hire Vendors', href: '/general-service/rental', desc: 'Event spaces, catering, makeup & more' },
-      { label: 'Supply Orders',         href: '/general-service/supply', desc: 'Drinks, water, event supplies & more' },
+      { label: 'Verified Vendor Directory', href: '/general-service/rental' },
+      { label: 'Wholesale Supply Order', href: '/general-service/supply' },
     ],
-    bg: 'from-[#1B4AD4] to-[#2A5EE8]',
   },
 ]
 
 export default function ServicesPage() {
   return (
-    <div className="min-h-screen bg-white">
-
-      {/* ── Page Header ── */}
+    <div className="min-h-screen bg-[#F5F2EA]">
       <div className="page-header">
-        <div className="section-container pt-10">
-          <p className="text-xs font-bold uppercase tracking-widest mb-3 text-blue-300">Services</p>
-          <h1 className="text-4xl lg:text-5xl font-black mb-4 leading-tight">What We Offer</h1>
-          <p className="text-white/65 max-w-2xl text-base leading-relaxed">
-            Three core services built to handle the complex parts of sourcing, shipping, and service access
-            — so you can focus on running your business.
+        <div className="section-container">
+          <h1 className="font-display text-4xl font-extrabold leading-tight text-[#F5F2EA] lg:text-5xl">
+            Operations &amp; Service Desks
+          </h1>
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#C1CDDF]">
+            Campus parcel waybills, local and overseas procurement, freight coordination, and
+            wholesale supply operations managed under one accountable desk.
           </p>
         </div>
       </div>
 
-      {/* ── Service Detail Sections ── */}
       {services.map((svc, i) => (
         <section
           key={svc.id}
-          className="section-padding"
-          style={{ background: i % 2 === 0 ? '#FFFFFF' : '#F5F7FF' }}
+          id={svc.id}
+          className={`section-padding border-b border-[#DCD4C4] ${
+            i % 2 === 0 ? 'bg-[#F5F2EA]' : 'bg-white'
+          }`}
         >
           <div className="section-container">
-            <div className="grid lg:grid-cols-2 gap-14 items-start">
-              {/* Left: info */}
+            <div className="grid items-start gap-12 lg:grid-cols-2 lg:gap-14">
               <div className={i % 2 !== 0 ? 'lg:order-2' : ''}>
-                <div className="flex items-center gap-3 mb-5">
-                  <div
-                    className={`w-12 h-12 rounded-xl bg-gradient-to-br ${svc.bg} flex items-center justify-center flex-shrink-0`}
-                  >
-                    <svc.icon className="w-6 h-6 text-white" />
+                <div className="mb-5 flex items-center gap-3.5">
+                  <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-[#0C1829] text-[#F5F2EA]">
+                    <svc.icon className="h-6 w-6 text-[#F69373]" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-[#1B4AD4]">{svc.subtitle}</p>
-                    <h2 className="text-2xl lg:text-3xl font-black text-gray-900">{svc.title}</h2>
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
+                      {svc.code}
+                    </span>
+                    <h2 className="font-display text-2xl font-bold text-[#0C1829] lg:text-3xl">
+                      {svc.title}
+                    </h2>
                   </div>
                 </div>
 
-                <p className="text-gray-500 leading-relaxed mb-6 text-sm">{svc.description}</p>
+                <p className="mb-6 text-sm leading-relaxed text-[#475467]">{svc.description}</p>
 
                 <div className="mb-6">
-                  <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">Who it&apos;s for</p>
+                  <h3 className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#5C6675]">
+                    Who this serves
+                  </h3>
                   <ul className="space-y-2">
                     {svc.whoFor.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5 text-sm text-gray-600">
-                        <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5 text-[#1B4AD4]" />
+                      <li key={item} className="flex items-start gap-2.5 text-sm text-[#1D2B3F]">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#C23B11]" />
                         {item}
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3">
-                  {svc.options.map((opt) => (
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  {svc.options.map((opt, idx) => (
                     <Link
                       key={opt.href}
                       href={opt.href}
-                      className="btn-primary flex-1 justify-center py-3 rounded-xl text-sm"
+                      className={
+                        idx === 0
+                          ? 'btn-primary flex-1 justify-center py-3 text-sm'
+                          : 'btn-outline flex-1 justify-center py-3 text-sm'
+                      }
                     >
-                      {opt.label} <ArrowRight className="w-4 h-4" />
+                      {opt.label} <ArrowRight className="h-4 w-4" />
                     </Link>
                   ))}
                 </div>
               </div>
 
-              {/* Right: process */}
-              <div className={`bg-white rounded-2xl shadow-soft border border-gray-100 p-7 ${i % 2 !== 0 ? 'lg:order-1' : ''}`}>
-                <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-5">The Process</p>
+              <div className={`waybill-sheet p-7 ${i % 2 !== 0 ? 'lg:order-1' : ''}`}>
+                <h3 className="mb-5 font-display text-base font-bold text-[#0C1829]">
+                  Operational workflow
+                </h3>
                 <ol className="space-y-4">
                   {svc.process.map((step, j) => (
                     <li key={j} className="flex items-start gap-4">
-                      <span
-                        className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black text-white flex-shrink-0 mt-0.5"
-                        style={{ background: 'linear-gradient(135deg, #0E2A82, #1B4AD4)' }}
-                      >
+                      <span className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#0C1829] font-mono text-xs font-bold text-[#F5F2EA] tabular-nums">
                         {j + 1}
                       </span>
-                      <p className="text-sm text-gray-600 leading-relaxed pt-0.5">{step}</p>
+                      <p className="pt-0.5 text-sm leading-relaxed text-[#475467]">{step}</p>
                     </li>
                   ))}
                 </ol>
@@ -158,18 +204,17 @@ export default function ServicesPage() {
         </section>
       ))}
 
-      {/* ── Bottom CTA ── */}
-      <section
-        className="py-20 relative overflow-hidden"
-        style={{ background: 'linear-gradient(135deg, #070F2B 0%, #0E2A82 50%, #1B4AD4 100%)' }}
-      >
-        <div className="section-container relative z-10 text-center">
-          <h2 className="text-3xl lg:text-4xl font-black text-white mb-4">Not sure which service you need?</h2>
-          <p className="text-white/55 mb-8 max-w-md mx-auto text-sm">
-            Contact us and describe what you&apos;re trying to do. We&apos;ll point you in the right direction.
+      <section className="bg-[#0C1829] py-20 text-[#F5F2EA]">
+        <div className="section-container text-center">
+          <h2 className="font-display text-3xl font-bold text-white lg:text-4xl">
+            Not sure which desk handles your request?
+          </h2>
+          <p className="mx-auto mt-3 mb-8 max-w-md text-sm text-[#BCC8DA]">
+            Send a note to <span className="font-mono text-white">hello@fraogo.com</span> or use our
+            contact form and we will route your inquiry directly.
           </p>
-          <Link href="/contact" className="btn-white px-8 py-4 rounded-2xl text-base font-bold hover-lift inline-flex items-center gap-2">
-            Talk to Us <ChevronRight className="w-4 h-4" />
+          <Link href="/contact" className="btn-primary px-8 py-4 text-sm">
+            Talk to Operations Desk <ChevronRight className="h-4 w-4" />
           </Link>
         </div>
       </section>

@@ -26,12 +26,12 @@ const socials = [
 ].filter((s) => s.href)
 
 const subjects = [
+  'Student Campus Delivery',
   'Procurement Inquiry',
   'Logistics / Freight',
   'Vendor / Services',
   'General Inquiry',
   'Partnership',
-  'Other',
 ]
 
 export default function ContactPage() {
@@ -63,50 +63,49 @@ export default function ContactPage() {
     : null
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#F5F2EA]">
 
       {/* ── Page Header ── */}
       <div className="page-header">
-        <div className="section-container pt-10">
-          <p className="text-xs font-bold uppercase tracking-widest mb-3 text-blue-300">Get In Touch</p>
-          <h1 className="text-4xl lg:text-5xl font-black mb-4 leading-tight">Contact Us</h1>
-          <p className="text-white/65 max-w-2xl text-base leading-relaxed">
-            Have a question or ready to place a request? Fill out the form and our team will get back to you within 24–48 hours.
+        <div className="section-container">
+          <h1 className="font-display text-4xl lg:text-5xl font-extrabold mb-3 leading-tight text-[#F5F2EA]">Contact Operations Desk</h1>
+          <p className="text-[#C1CDDF] max-w-2xl text-base leading-relaxed">
+            Questions about a campus waybill, custom university route, or commercial sourcing order? Reach our desk directly.
           </p>
         </div>
       </div>
 
       <section className="section-padding">
         <div className="section-container">
-          <div className="grid lg:grid-cols-5 gap-10 lg:gap-16 max-w-5xl mx-auto">
+          <div className="grid lg:grid-cols-5 gap-10 lg:gap-14 max-w-5xl mx-auto">
 
             {/* ── Contact Info ── */}
             <div className="lg:col-span-2 space-y-6">
               <div>
-                <h2 className="text-xl font-black text-gray-900 mb-5">Reach Us Directly</h2>
+                <h2 className="font-display text-xl font-bold text-[#0C1829] mb-5">Direct Desk Channels</h2>
 
                 {contact.phone && contact.phone !== '[YOUR PHONE NUMBER]' && (
                   <a href={`tel:${contact.phone.replace(/\s/g, '')}`}
-                    className="flex items-start gap-4 p-4 rounded-xl border border-gray-100 hover:border-[#1B4AD4] hover:bg-blue-50/40 transition-all group mb-3">
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: '#EEF2FF' }}>
-                      <Phone className="w-5 h-5" style={{ color: '#1B4AD4' }} />
+                    className="waybill-sheet flex items-start gap-4 p-4 hover:border-[#0C1829] transition-all group mb-3">
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-[#FAF8F3] border border-[#DAD2C2]">
+                      <Phone className="w-5 h-5 text-[#C23B11]" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-0.5">Phone</p>
-                      <p className="text-sm font-semibold text-gray-800 group-hover:text-[#1B4AD4] transition-colors">{contact.phone}</p>
-                      {contact.phone2 && <p className="text-sm text-gray-500">{contact.phone2}</p>}
+                      <p className="font-mono text-[11px] font-semibold text-[#5C6675] uppercase tracking-wider mb-0.5">Phone</p>
+                      <p className="text-sm font-semibold text-[#0C1829] group-hover:text-[#C23B11] transition-colors">{contact.phone}</p>
+                      {contact.phone2 && <p className="text-sm text-[#526073]">{contact.phone2}</p>}
                     </div>
                   </a>
                 )}
 
                 <a href={`mailto:${contact.email}`}
-                  className="flex items-start gap-4 p-4 rounded-xl border border-gray-100 hover:border-[#1B4AD4] hover:bg-blue-50/40 transition-all group mb-3">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: '#EEF2FF' }}>
-                    <Mail className="w-5 h-5" style={{ color: '#1B4AD4' }} />
+                  className="waybill-sheet flex items-start gap-4 p-4 hover:border-[#0C1829] transition-all group mb-3">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-[#FAF8F3] border border-[#DAD2C2]">
+                    <Mail className="w-5 h-5 text-[#C23B11]" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-0.5">Email</p>
-                    <p className="text-sm font-semibold text-gray-800 group-hover:text-[#1B4AD4] transition-colors">{contact.email}</p>
+                    <p className="font-mono text-[11px] font-semibold text-[#5C6675] uppercase tracking-wider mb-0.5">Email Desk</p>
+                    <p className="text-sm font-semibold text-[#0C1829] group-hover:text-[#C23B11] transition-colors">{contact.email}</p>
                   </div>
                 </a>
 

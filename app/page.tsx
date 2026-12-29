@@ -1,254 +1,399 @@
 import Link from 'next/link'
 import {
-  ArrowRight, Package, Truck, BriefcaseBusiness,
-  Globe2, ClipboardList, Search, CheckCircle2,
+  ArrowRight,
+  BriefcaseBusiness,
+  CreditCard,
+  GraduationCap,
+  KeyRound,
+  MapPin,
+  Package,
+  Scale,
+  ShieldCheck,
+  Truck,
+  Wallet,
 } from 'lucide-react'
 import type { Metadata } from 'next'
 import { company } from '@/content'
+import {
+  CAMPUS_UNIVERSITIES,
+  formatNaira,
+  resolveUniversityRates,
+} from '@/content/campus'
+import { getCampusPricingConfig } from '@/app/actions/campusDelivery'
+import HomepageCampusCalculator from '@/components/campus/HomepageCampusCalculator'
 
 export const metadata: Metadata = {
-  title: `${company.name} — Procurement, Logistics & Business Services`,
+  title: `${company.name} — Campus Parcel Waybills, Procurement & Freight`,
   description:
-    'Source products, coordinate freight and access business services through one point of contact with Fraogo.',
+    'Send student packages to Nigerian university campuses with Pay on Delivery or Instant Online Checkout, source products locally or abroad, and track every waybill live.',
 }
 
-const services = [
+export const dynamic = 'force-dynamic'
+
+const commercialDesks = [
   {
-    number: '01',
+    code: 'DESK-A',
     icon: Package,
-    title: 'Procurement',
-    intro: 'Find and source what your business needs.',
-    body: 'From local purchases in Nigeria to international sourcing, submit your requirements and let Fraogo coordinate the process.',
+    title: 'Domestic & Overseas Procurement',
+    summary:
+      'Submit item specifications for Nigerian supplier sourcing or international purchasing. Fraogo handles vendor verification, customs paperwork, and final dispatch.',
     links: [
-      { label: 'Procurement in Nigeria', href: '/procurement/nigeria' },
-      { label: 'International procurement', href: '/procurement/international' },
+      { label: 'Source in Nigeria', href: '/procurement/nigeria' },
+      { label: 'Import from abroad', href: '/procurement/international' },
     ],
-    image: 'https://images.pexels.com/photos/4483610/pexels-photo-4483610.jpeg?auto=compress&cs=tinysrgb&w=1200',
-    imageAlt: 'Packages being prepared for dispatch',
   },
   {
-    number: '02',
+    code: 'DESK-B',
     icon: Truck,
-    title: 'Logistics',
-    intro: 'Move goods from one place to another.',
-    body: 'Arrange freight, delivery and relocation support with a single request instead of coordinating every detail alone.',
+    title: 'Inter-State & International Freight',
+    summary:
+      'Dispatch business parcels across Nigerian cities, coordinate overseas outbound shipments, or book dedicated trucks for commercial loads and relocations.',
     links: [
-      { label: 'Delivery and freight', href: '/logistics/delivery' },
-      { label: 'Relocation and transport', href: '/logistics/relocation' },
+      { label: 'Parcel & overseas freight', href: '/logistics/delivery' },
+      { label: 'Cargo & relocation trucks', href: '/logistics/relocation' },
     ],
-    image: 'https://images.pexels.com/photos/6169056/pexels-photo-6169056.jpeg?auto=compress&cs=tinysrgb&w=1200',
-    imageAlt: 'Freight truck on a road',
   },
   {
-    number: '03',
+    code: 'DESK-C',
     icon: BriefcaseBusiness,
-    title: 'Business services',
-    intro: 'Get access to supplies and service providers.',
-    body: 'Explore vendor options for event-related needs or submit a request for bulk supplies.',
+    title: 'Wholesale Supplies & Vetted Vendors',
+    summary:
+      'Schedule bulk deliveries of water, drinks, and operational supplies, or book vetted event and project vendors through Fraogo-mediated agreements.',
     links: [
-      { label: 'Find and hire vendors', href: '/general-service/rental' },
-      { label: 'Request bulk supplies', href: '/general-service/supply' },
+      { label: 'Wholesale supply order', href: '/general-service/supply' },
+      { label: 'Verified vendor directory', href: '/general-service/rental' },
     ],
-    image: 'https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=1200',
-    imageAlt: 'Business team coordinating a project',
   },
 ]
 
-const steps = [
-  {
-    number: '01',
-    title: 'Tell us what you need',
-    text: 'Choose a service and submit the details of your request.',
-  },
-  {
-    number: '02',
-    title: 'We review the request',
-    text: 'Fraogo reviews the information and follows up about the requirements.',
-  },
-  {
-    number: '03',
-    title: 'Agree on the next steps',
-    text: 'Once the scope and details are clear, the request can move forward.',
-  },
-]
+export default async function HomePage() {
+  const pricing = await getCampusPricingConfig()
+  const activeCampuses = CAMPUS_UNIVERSITIES.map((u) => ({
+    ...u,
+    resolved: resolveUniversityRates(u, pricing),
+  })).filter((u) => u.resolved.active)
 
-const capabilities = [
-  {
-    icon: Globe2,
-    title: 'Local and international',
-    text: 'Procurement options for needs within Nigeria and from overseas markets.',
-  },
-  {
-    icon: ClipboardList,
-    title: 'Several services, one starting point',
-    text: 'Submit procurement, logistics, supply or vendor requests through the Fraogo platform.',
-  },
-  {
-    icon: Search,
-    title: 'Order visibility',
-    text: 'Use the tracking page to check the status of an order with its reference number.',
-  },
-]
-
-export default function HomePage() {
   return (
-    <div className="bg-white text-[#13233D]">
-      {/* HERO */}
-      <section className="relative overflow-hidden bg-[#F5F7FA]">
-        <div className="section-container grid min-h-[660px] items-center gap-12 py-24 lg:grid-cols-[0.94fr_1.06fr] lg:py-28">
-          <div className="relative z-10 max-w-2xl">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#DCE4F0] bg-white px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#31558C]">
-              <span className="h-2 w-2 rounded-full bg-[#2857B8]" />
-              Procurement · Logistics · Business services
-            </div>
-            <h1 className="text-[2.8rem] font-semibold leading-[1.08] tracking-[-0.055em] text-[#10213C] sm:text-6xl lg:text-[4.35rem]">
-              Get what you need.
-              <span className="mt-2 block text-[#2857B8]">Get it where it needs to be.</span>
+    <div className="bg-[#F5F2EA] text-[#0C1829]">
+      {/* ── HERO: EDITORIAL DISPATCH HOUSE + LIVE WAYBILL TICKET ── */}
+      <section className="border-b border-[#DCD4C4] pt-28 pb-16 lg:pt-34 lg:pb-24">
+        <div className="section-container grid items-center gap-12 lg:grid-cols-[1.12fr_0.88fr]">
+          <div className="max-w-2xl">
+            <h1 className="font-display text-[2.6rem] font-extrabold leading-[1.05] tracking-[-0.04em] text-[#0C1829] sm:text-6xl lg:text-[4.1rem]">
+              Move campus parcels and commercial cargo without guesswork.
             </h1>
-            <p className="mt-7 max-w-xl text-base leading-8 text-[#5C6A7E] sm:text-lg">
-              From sourcing products to moving goods and arranging business services, Fraogo gives you one place to start and one team to coordinate the details.
+            <p className="mt-6 max-w-xl text-base leading-7 text-[#425063] sm:text-lg">
+              Deliver home care boxes, motor park waybills, and online orders directly to Nigerian
+              university gates — with scale-verified weight tariffs, Pay on Delivery, or instant
+              online checkout.
             </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link href="/procurement/nigeria" className="inline-flex min-h-14 items-center justify-center gap-3 rounded-lg bg-[#1747A6] px-7 py-4 text-sm font-semibold text-white shadow-lg shadow-blue-900/15 transition hover:-translate-y-0.5 hover:bg-[#103B91]">
-                Make a request <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link href="/services" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-lg border border-[#C9D3E1] bg-white px-7 py-4 text-sm font-semibold text-[#1B3152] transition hover:border-[#1747A6] hover:text-[#1747A6]">
-                Explore services
-              </Link>
-            </div>
-            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-[#6D7B8E]">
-              <span className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[#2857B8]" /> Multiple service categories</span>
-              <span className="inline-flex items-center gap-2"><Globe2 className="h-4 w-4 text-[#2857B8]" /> Nigeria and international sourcing</span>
-            </div>
-          </div>
 
-          <div className="relative mx-auto w-full max-w-[680px] lg:ml-auto">
-            <div className="absolute -right-5 -top-5 h-32 w-32 border-r border-t border-[#B8C9E2]" />
-            <div className="relative h-[390px] overflow-hidden rounded-[1.4rem] bg-[#DCE5EF] shadow-[0_28px_70px_rgba(21,45,82,0.16)] sm:h-[500px]">
-              <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('https://images.pexels.com/photos/6169056/pexels-photo-6169056.jpeg?auto=compress&cs=tinysrgb&w=1800')" }} />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#071B35]/75 via-transparent to-[#071B35]/5" />
-              <div className="absolute bottom-7 left-7 right-7 text-white sm:bottom-9 sm:left-9">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/75">One place to get things moving</p>
-                <p className="mt-2 max-w-sm text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">Source. Coordinate. Move forward.</p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link href="/campus-delivery" className="btn-primary min-h-13 px-7 py-3.5 text-sm">
+                <GraduationCap className="h-4 w-4" />
+                Book student campus delivery
+              </Link>
+              <Link href="/services" className="btn-outline min-h-13 px-6 py-3.5 text-sm">
+                Explore procurement &amp; freight
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <div className="mt-10 grid grid-cols-2 gap-4 border-t border-[#DAD2C2] pt-6 sm:grid-cols-3">
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[#5C6675]">
+                  Settlement
+                </p>
+                <p className="mt-1 text-sm font-bold text-[#0C1829]">
+                  Pay on Delivery or Online
+                </p>
+              </div>
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[#5C6675]">
+                  Gate Security
+                </p>
+                <p className="mt-1 text-sm font-bold text-[#0C1829]">
+                  4-Digit Release PIN + ID
+                </p>
+              </div>
+              <div className="col-span-2 sm:col-span-1">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[#5C6675]">
+                  Entity Status
+                </p>
+                <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-bold text-[#0D6E4F]">
+                  <ShieldCheck className="h-4 w-4" />
+                  CAC Verified Business
+                </p>
               </div>
             </div>
-            <div className="absolute -bottom-6 left-5 flex items-center gap-3 rounded-xl border border-[#E4EAF2] bg-white px-5 py-4 shadow-xl sm:left-[-2rem]">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EDF3FF] text-[#2857B8]"><Package className="h-5 w-5" /></span>
-              <div><p className="text-xs font-semibold text-[#172B49]">Need something sourced?</p><p className="mt-1 text-[11px] text-[#78869A]">Start with a request</p></div>
-            </div>
+          </div>
+
+          <div>
+            <HomepageCampusCalculator pricing={pricing} />
           </div>
         </div>
       </section>
 
-      {/* SERVICES */}
-      <section id="services" className="section-padding bg-white">
+      {/* ── DARK MARITIME WAYBILL LOOKUP & BALANCE SETTLEMENT BAR ── */}
+      <section className="bg-[#0C1829] py-7 text-[#F5F2EA]">
         <div className="section-container">
-          <div className="mb-12 grid gap-5 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
-            <div>
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[#2857B8]">What Fraogo does</p>
-              <h2 className="max-w-lg text-3xl font-semibold leading-tight tracking-[-0.04em] text-[#10213C] sm:text-4xl">Practical support for the work that moves business.</h2>
+          <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+            <div className="flex items-start gap-3.5">
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#F69373]">
+                <MapPin className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="font-display text-lg font-bold text-white">
+                  Track a waybill or pay a parcel balance online
+                </h2>
+                <p className="mt-0.5 text-xs text-[#B6C3D6]">
+                  Parents and students can inspect live scale weights and pay open COD balances from
+                  anywhere.
+                </p>
+              </div>
             </div>
-            <p className="max-w-xl text-sm leading-7 text-[#68778B] lg:justify-self-end">
-              Different needs call for different solutions. Choose the service that fits your request and follow the relevant path.
-            </p>
+
+            <form
+              action="/track"
+              method="get"
+              className="flex w-full flex-col gap-2.5 sm:flex-row lg:w-auto lg:min-w-[440px]"
+            >
+              <input
+                type="text"
+                name="ref"
+                placeholder="Waybill code — e.g. FRG-9BD2JU9Q"
+                aria-label="Waybill tracking code"
+                className="flex-1 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 font-mono text-sm text-white placeholder:text-[#98A7BD] focus:border-[#F69373] focus:outline-none"
+                required
+              />
+              <button type="submit" className="btn-primary whitespace-nowrap px-6 py-2.5 text-sm">
+                Open waybill
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      {/* ── CAMPUS CORRIDOR TIMETABLE ── */}
+      <section className="section-padding border-b border-[#DCD4C4] bg-[#F5F2EA]">
+        <div className="section-container">
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+            <div className="max-w-2xl">
+              <h2 className="font-display text-3xl font-bold text-[#0C1829] sm:text-4xl">
+                Active university dispatch timetable
+              </h2>
+              <p className="mt-3 text-base leading-7 text-[#475467]">
+                Fixed weekly runs into {activeCampuses.length} Nigerian federal and private campuses.
+                Select any campus row to prefill your waybill.
+              </p>
+            </div>
+            <Link
+              href="/campus-delivery"
+              className="inline-flex items-center gap-2 text-sm font-bold text-[#C23B11] hover:underline"
+            >
+              View all {activeCampuses.length} campuses
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-3">
-            {services.map((service) => (
-              <article key={service.number} className="group overflow-hidden rounded-2xl border border-[#E6EBF2] bg-white transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_55px_rgba(16,40,78,0.10)]">
-                <div className="relative h-52 overflow-hidden bg-[#E8EDF4]">
-                  <div className="absolute inset-0 bg-cover bg-center transition duration-700 group-hover:scale-105" style={{ backgroundImage: `url('${service.image}')` }} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B1D36]/50 to-transparent" />
-                  <span className="absolute left-5 top-5 rounded-md bg-white/95 px-3 py-1.5 text-[10px] font-bold tracking-[0.14em] text-[#23477F]">{service.number}</span>
-                </div>
-                <div className="p-7">
-                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#EEF3FC] text-[#2857B8]"><service.icon className="h-5 w-5" /></div>
-                  <h3 className="text-2xl font-semibold tracking-tight text-[#142744]">{service.title}</h3>
-                  <p className="mt-2 text-sm font-semibold text-[#36577F]">{service.intro}</p>
-                  <p className="mt-3 min-h-[72px] text-sm leading-6 text-[#718096]">{service.body}</p>
-                  <div className="mt-6 border-t border-[#E9EEF4] pt-4">
-                    {service.links.map((link) => (
-                      <Link key={link.href} href={link.href} className="flex items-center justify-between border-b border-[#F0F3F7] py-3 text-sm font-semibold text-[#2857B8] transition hover:pl-1">
-                        {link.label}<ArrowRight className="h-4 w-4" />
-                      </Link>
-                    ))}
+          <div className="waybill-sheet mt-9 overflow-hidden">
+            <div className="hidden border-b border-[#E5DEC9] bg-[#FAF8F3] px-6 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#5C6675] lg:grid lg:grid-cols-[0.9fr_1.4fr_1.6fr_0.9fr_0.8fr_0.5fr]">
+              <span>Campus</span>
+              <span>Institution</span>
+              <span>Gate Collection Desk</span>
+              <span>Batch Days</span>
+              <span>Per-kg Rate</span>
+              <span className="text-right">Action</span>
+            </div>
+
+            <div className="divide-y divide-[#ECE6DA]">
+              {activeCampuses.slice(0, 10).map((uni) => (
+                <Link
+                  key={uni.id}
+                  href={`/campus-delivery?uni=${encodeURIComponent(uni.id)}`}
+                  className="group grid items-center gap-2 px-5 py-4 transition hover:bg-[#FAF7F0] sm:px-6 lg:grid-cols-[0.9fr_1.4fr_1.6fr_0.9fr_0.8fr_0.5fr]"
+                >
+                  <div className="flex items-center justify-between lg:block">
+                    <span className="font-display text-base font-bold text-[#0C1829] group-hover:text-[#C23B11]">
+                      {uni.shortName}
+                    </span>
+                    <span className="font-mono text-xs font-semibold text-[#C23B11] lg:hidden">
+                      {formatNaira(uni.resolved.ratePerKg)}/kg
+                    </span>
                   </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {/* PROCESS */}
-      <section className="section-padding bg-[#102440] text-white">
-        <div className="section-container">
-          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-            <div>
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[#9CB9EA]">A clear starting point</p>
-              <h2 className="max-w-md text-3xl font-semibold leading-tight tracking-[-0.04em] sm:text-4xl">From request to next steps.</h2>
-              <p className="mt-5 max-w-sm text-sm leading-7 text-white/65">You tell us what you are trying to get done. We review the details and follow up so the work can be properly scoped.</p>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-3">
-              {steps.map((step) => (
-                <div key={step.number} className="border-t border-white/20 pt-5">
-                  <p className="text-sm font-semibold tracking-[0.12em] text-[#9CB9EA]">{step.number}</p>
-                  <h3 className="mt-7 text-lg font-semibold text-white">{step.title}</h3>
-                  <p className="mt-3 text-sm leading-6 text-white/60">{step.text}</p>
-                </div>
+                  <div className="text-sm font-medium text-[#2A384C]">
+                    {uni.name}{' '}
+                    <span className="text-xs text-[#667085]">({uni.state})</span>
+                  </div>
+
+                  <div className="text-xs text-[#526073]">{uni.dropoffPoint}</div>
+
+                  <div>
+                    <span className="inline-block rounded bg-[#EFEAE0] px-2.5 py-1 font-mono text-xs font-semibold text-[#0C1829]">
+                      {uni.dispatchDays}
+                    </span>
+                  </div>
+
+                  <div className="hidden font-mono text-xs font-bold text-[#0C1829] tabular-nums lg:block">
+                    {formatNaira(uni.resolved.baseFee)} + {formatNaira(uni.resolved.ratePerKg)}/kg
+                  </div>
+
+                  <div className="hidden justify-end lg:flex">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#C23B11] group-hover:translate-x-0.5 transition-transform">
+                      Book <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
+                </Link>
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* CAPABILITIES */}
-      <section className="section-padding bg-[#F5F7FA]">
+      {/* ── SYSTEM ARCHITECTURE: HOW TRUST, WEIGHTS & PAYMENTS WORK ── */}
+      <section className="section-padding border-b border-[#DCD4C4] bg-white">
         <div className="section-container">
-          <div className="mb-12 max-w-2xl">
-            <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[#2857B8]">Why use Fraogo</p>
-            <h2 className="text-3xl font-semibold leading-tight tracking-[-0.04em] text-[#10213C] sm:text-4xl">Less fragmentation. A clearer way to get things done.</h2>
-            <p className="mt-4 text-sm leading-7 text-[#68778B]">Fraogo brings several practical services together, so you have a clear place to submit a request and follow up.</p>
+          <div className="max-w-2xl">
+            <h2 className="font-display text-3xl font-bold text-[#0C1829] sm:text-4xl">
+              Every parcel handoff accounted for
+            </h2>
+            <p className="mt-3 text-base leading-7 text-[#475467]">
+              Campus logistics breaks down when weights are guessed, bank alerts are faked, or crowds
+              gather at the school gate. Fraogo runs every parcel on a clear 4-part system.
+            </p>
           </div>
-          <div className="grid gap-8 md:grid-cols-3">
-            {capabilities.map((item) => (
-              <div key={item.title} className="border-t border-[#CBD5E2] pt-6">
-                <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#2857B8] shadow-sm"><item.icon className="h-5 w-5" /></div>
-                <h3 className="text-lg font-semibold text-[#142744]">{item.title}</h3>
-                <p className="mt-3 text-sm leading-7 text-[#718096]">{item.text}</p>
+
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                icon: Wallet,
+                title: 'Pay on Delivery',
+                body: 'First time using Fraogo? Log your waybill for ₦0 upfront and settle only when your parcel is verified or arrives at the campus gate.',
+              },
+              {
+                icon: CreditCard,
+                title: 'Instant Online Checkout',
+                body: 'Parents in Lagos or Abuja can pay remotely by bank transfer or card at booking — or tap Pay Balance directly on the tracking link.',
+              },
+              {
+                icon: Scale,
+                title: 'Scale-Verified Ledger',
+                body: 'Every parcel is weighed at intake. If actual kg differs from declared weight, your waybill ledger shows the exact reconciled balance.',
+              },
+              {
+                icon: KeyRound,
+                title: '4-Digit Release PIN',
+                body: 'Every booking issues a private 4-digit Release PIN sent only to the student, preventing mix-ups at busy university gates.',
+              },
+            ].map((item) => (
+              <div
+                key={item.title}
+                className="rounded-2xl border border-[#E2DACB] bg-[#FAF8F3] p-6"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0C1829] text-[#F5F2EA]">
+                  <item.icon className="h-5 w-5" />
+                </span>
+                <h3 className="mt-5 font-display text-lg font-bold text-[#0C1829]">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-[#475467]">{item.body}</p>
               </div>
             ))}
-          </div>
-          <div className="mt-14 grid overflow-hidden rounded-2xl bg-white shadow-sm md:grid-cols-[1.1fr_0.9fr]">
-            <div className="p-8 sm:p-11">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#2857B8]">Already placed an order?</p>
-              <h3 className="mt-3 text-2xl font-semibold tracking-tight text-[#10213C] sm:text-3xl">Check your order status.</h3>
-              <p className="mt-4 max-w-md text-sm leading-7 text-[#718096]">Use your reference number to open the tracking page and view the latest status available for your order.</p>
-              <Link href="/track" className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[#2857B8] hover:gap-3">
-                Go to order tracking <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-            <div className="relative min-h-[230px] bg-[#DCE5F0]">
-              <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('https://images.pexels.com/photos/1427541/pexels-photo-1427541.jpeg?auto=compress&cs=tinysrgb&w=1200')" }} />
-              <div className="absolute inset-0 bg-[#102440]/15" />
-            </div>
           </div>
         </div>
       </section>
 
-      {/* FINAL CTA */}
-      <section className="relative overflow-hidden bg-[#1747A6] py-20 sm:py-24">
-        <div className="absolute -right-24 -top-32 h-96 w-96 rounded-full border border-white/10" />
-        <div className="absolute -right-8 -top-16 h-64 w-64 rounded-full border border-white/10" />
-        <div className="section-container relative z-10 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-white/65">Start with a request</p>
-            <h2 className="text-3xl font-semibold leading-tight tracking-[-0.04em] text-white sm:text-5xl">What do you need help getting done?</h2>
-            <p className="mt-5 max-w-xl text-sm leading-7 text-white/75">Choose a service and send Fraogo the details. The team can follow up to understand what you need.</p>
+      {/* ── COMMERCIAL OPERATIONS DESK (PROCUREMENT, FREIGHT, SUPPLIES) ── */}
+      <section id="services" className="section-padding bg-[#F5F2EA]">
+        <div className="section-container grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <h2 className="font-display text-3xl font-bold leading-tight text-[#0C1829] sm:text-4xl">
+              Commercial sourcing, freight, and supply desks
+            </h2>
+            <p className="mt-4 text-sm leading-7 text-[#475467]">
+              Beyond university corridors, Fraogo operates dedicated desks for Nigerian businesses
+              purchasing inventory, moving inter-state cargo, or ordering bulk supplies.
+            </p>
+            <Link
+              href="/services"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#C23B11] hover:underline"
+            >
+              Compare all operations desks
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Link href="/services" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-lg bg-white px-7 py-4 text-sm font-semibold text-[#1747A6] transition hover:-translate-y-0.5 hover:bg-[#EEF3FC]">View services <ArrowRight className="h-4 w-4" /></Link>
-            <Link href="/contact" className="inline-flex min-h-14 items-center justify-center rounded-lg border border-white/35 px-7 py-4 text-sm font-semibold text-white transition hover:bg-white/10">Contact Fraogo</Link>
+
+          <div className="waybill-sheet divide-y divide-[#E6DFD1] overflow-hidden">
+            {commercialDesks.map((desk) => (
+              <div key={desk.code} className="p-6 sm:p-8">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                  <div className="flex items-center gap-3 sm:pt-0.5">
+                    <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-[#F5F2EA] text-[#0C1829] border border-[#DDD5C5]">
+                      <desk.icon className="h-5 w-5 text-[#C23B11]" />
+                    </span>
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="font-display text-xl font-bold text-[#0C1829]">
+                        {desk.title}
+                      </h3>
+                      <span className="font-mono text-[11px] font-semibold text-[#667085]">
+                        {desk.code}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm leading-6 text-[#475467]">{desk.summary}</p>
+                    <div className="mt-4 flex flex-wrap gap-2.5">
+                      {desk.links.map((link) => (
+                        <Link
+                          key={link.href}
+                          href={link.href}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8D0C0] bg-[#FAF8F3] px-3.5 py-2 text-xs font-semibold text-[#0C1829] transition hover:border-[#0C1829] hover:bg-white"
+                        >
+                          {link.label}
+                          <ArrowRight className="h-3.5 w-3.5 text-[#C23B11]" />
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CLOSING DISPATCH CALLOUT ── */}
+      <section className="pb-20 pt-4">
+        <div className="section-container">
+          <div className="flex flex-col justify-between gap-8 rounded-2xl bg-[#0C1829] p-8 text-[#F5F2EA] sm:p-12 lg:flex-row lg:items-center">
+            <div className="max-w-xl">
+              <h2 className="font-display text-2xl font-bold text-white sm:text-4xl">
+                Ready to dispatch a student box or business order?
+              </h2>
+              <p className="mt-3 text-sm leading-7 text-[#BCC8DA]">
+                Issue a campus waybill in two minutes or email our operations desk at{' '}
+                <a
+                  href="mailto:hello@fraogo.com"
+                  className="font-semibold text-white underline underline-offset-4"
+                >
+                  hello@fraogo.com
+                </a>
+                .
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link href="/campus-delivery" className="btn-primary px-6 py-3.5 text-sm">
+                Book campus waybill
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex items-center justify-center rounded-xl border border-white/25 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
+              >
+                Contact operations desk
+              </Link>
+            </div>
           </div>
         </div>
       </section>

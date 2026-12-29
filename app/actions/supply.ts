@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { prisma } from '@/lib/db'
 import { sendSupplyOrderConfirmation } from '@/lib/email'
 import { revalidatePath } from 'next/cache'
+import { requireAdminSession } from '@/lib/auth'
 
 const supplyItemSchema = z.object({
   name: z.string().min(1),
@@ -67,6 +68,7 @@ export async function submitSupplyOrder(data: SupplyFormData) {
 }
 
 export async function getSupplyOrders(status?: string) {
+  await requireAdminSession()
   return prisma.supplyOrder.findMany({
     where: status ? { status } : undefined,
     orderBy: { createdAt: 'desc' },
@@ -74,5 +76,8 @@ export async function getSupplyOrders(status?: string) {
 }
 
 export async function updateSupplyStatus(id: string, status: string) {
-  return prisma.supplyOrder.update({ where: { id }, data: { status } })
+  await requireAdminSession()
+  const updated = await prisma.supplyOrder.update({ where: { id }, data: { status } })
+  revalidatePath('/admin/supply-orders')
+  return updated
 }

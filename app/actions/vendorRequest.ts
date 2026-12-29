@@ -7,6 +7,7 @@ import {
   sendVendorRequestCustomerAck,
 } from '@/lib/email'
 import { revalidatePath } from 'next/cache'
+import { requireAdminSession } from '@/lib/auth'
 
 const vendorRequestSchema = z.object({
   vendorId: z.string().min(1),
@@ -76,6 +77,7 @@ export async function submitVendorRequest(data: VendorRequestFormData) {
 }
 
 export async function getVendorRequests() {
+  await requireAdminSession()
   return prisma.vendorRequest.findMany({
     include: { vendor: true },
     orderBy: { createdAt: 'desc' },

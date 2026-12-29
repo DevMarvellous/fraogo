@@ -1,121 +1,134 @@
-﻿import Link from 'next/link'
-import { Users, UserPlus, ArrowRight, Star } from 'lucide-react'
+import Link from 'next/link'
+import {
+  Users,
+  UserPlus,
+  ArrowRight,
+  CheckCircle2,
+  Building2,
+  ShieldCheck,
+  UtensilsCrossed,
+  Sparkles,
+  Briefcase,
+} from 'lucide-react'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Rental & Vendors',
-  description: 'Become a verified vendor or hire talented vendors for your events through FRAOGO.',
+  title: 'Verified Vendor Directory',
+  description:
+    'Hire verified Nigerian event and project vendors or apply to join the Fraogo mediated vendor network.',
 }
+
+const categories = [
+  { icon: Building2, label: 'Event Spaces' },
+  { icon: ShieldCheck, label: 'Protocol Service' },
+  { icon: UtensilsCrossed, label: 'Catering & Chops' },
+  { icon: Sparkles, label: 'Beauty & Styling' },
+  { icon: Briefcase, label: 'Project Vendors' },
+]
 
 export default function RentalPage() {
   return (
-    <div className="min-h-screen" style={{ background: '#f8fafc' }}>
+    <div className="min-h-screen bg-[#F5F2EA]">
       <div className="page-header">
-        <div className="section-container pt-8">
-          <p className="text-sm font-bold uppercase tracking-wider mb-2" style={{ color: '#93A9F5' }}>
-            General Service
-          </p>
-          <h1 className="text-3xl lg:text-4xl font-black mb-3">Rental & Vendor Services</h1>
-          <p className="text-white/70 max-w-xl">
-            Connect with verified vendors for your events, or join our vendor network to grow your business.
+        <div className="section-container">
+          <h1 className="font-display text-3xl font-extrabold text-[#F5F2EA] lg:text-5xl">
+            Verified Vendor Directory
+          </h1>
+          <p className="mt-3 max-w-xl text-base text-[#C1CDDF]">
+            Hire vetted Nigerian service providers through mediated bookings, or register your
+            business with NIN verification.
           </p>
         </div>
       </div>
 
-      <div className="section-container py-16">
-        <div className="max-w-4xl mx-auto">
-          {/* Action Cards */}
-          <div className="grid md:grid-cols-2 gap-6 mb-16">
-            {/* Become a Vendor */}
-            <div className="bg-white rounded-2xl overflow-hidden shadow-card border border-border card-hover">
-              <div className="p-8" style={{ background: 'linear-gradient(135deg, #0E2A82, #1B4AD4)' }}>
-                <div className="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center mb-5">
-                  <UserPlus className="w-7 h-7 text-white" />
+      <div className="section-container py-14">
+        <div className="mx-auto max-w-4xl">
+          <div className="mb-14 grid gap-6 md:grid-cols-2">
+            <div className="waybill-sheet overflow-hidden">
+              <div className="bg-[#0C1829] p-7 text-[#F5F2EA]">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white/10">
+                  <Users className="h-6 w-6 text-[#F69373]" />
                 </div>
-                <h2 className="text-2xl font-black text-white mb-2">Become a Vendor</h2>
-                <p className="text-white/70 text-sm">Join our growing network of verified service providers</p>
+                <h2 className="font-display text-2xl font-bold text-white">Hire a Vendor</h2>
+                <p className="mt-1 text-sm text-[#BCC8DA]">
+                  Browse verified portfolios and submit mediated requests
+                </p>
               </div>
               <div className="p-6">
-                <ul className="space-y-2.5 mb-6">
+                <ul className="mb-6 space-y-2.5">
                   {[
-                    'Get discovered by customers across Nigeria',
-                    'FRAOGO handles client connections',
-                    'Upload your portfolio to showcase your work',
-                    'Simple 10% service fee on successful jobs',
+                    'Identity-checked Nigerian vendors with portfolios',
+                    'Event spaces, catering, protocol & specialized services',
+                    'Submit event scope and budget in one structured brief',
+                    'All bookings mediated safely through Fraogo',
                   ].map((benefit) => (
-                    <li key={benefit} className="flex items-start gap-2.5 text-sm text-muted-foreground">
-                      <Star className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: '#93A9F5' }} />
-                      {benefit}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href="/general-service/rental/register-vendor"
-                  className="btn-primary w-full justify-center py-3 rounded-xl"
-                  id="become-vendor-btn"
-                >
-                  Register as a Vendor
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </div>
-
-            {/* Hire a Vendor */}
-            <div className="bg-white rounded-2xl overflow-hidden shadow-card border border-border card-hover">
-              <div className="p-8" style={{ background: 'linear-gradient(135deg, #0E2A82, #1B4AD4)' }}>
-                <div className="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center mb-5">
-                  <Users className="w-7 h-7 text-white" />
-                </div>
-                <h2 className="text-2xl font-black text-white mb-2">Hire a Vendor</h2>
-                <p className="text-white/70 text-sm">Browse and hire from our verified vendor catalogue</p>
-              </div>
-              <div className="p-6">
-                <ul className="space-y-2.5 mb-6">
-                  {[
-                    'Browse verified vendors with portfolios',
-                    'Event spaces, catering, makeup & more',
-                    'Send requests directly through FRAOGO',
-                    'All transactions are safely mediated',
-                  ].map((benefit) => (
-                    <li key={benefit} className="flex items-start gap-2.5 text-sm text-muted-foreground">
-                      <Star className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: '#93A9F5' }} />
+                    <li key={benefit} className="flex items-start gap-2.5 text-sm text-[#425063]">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#C23B11]" />
                       {benefit}
                     </li>
                   ))}
                 </ul>
                 <Link
                   href="/general-service/rental/hire-vendor"
-                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm transition-all"
-                  style={{ background: '#1B4AD4', color: 'white' }}
+                  className="btn-primary w-full justify-center py-3 text-sm"
                   id="hire-vendor-btn"
                 >
                   Browse Vendors
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="waybill-sheet overflow-hidden">
+              <div className="bg-[#16273E] p-7 text-[#F5F2EA]">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white/10">
+                  <UserPlus className="h-6 w-6 text-[#F69373]" />
+                </div>
+                <h2 className="font-display text-2xl font-bold text-white">Become a Vendor</h2>
+                <p className="mt-1 text-sm text-[#BCC8DA]">
+                  Join the verified Fraogo service provider directory
+                </p>
+              </div>
+              <div className="p-6">
+                <ul className="mb-6 space-y-2.5">
+                  {[
+                    'Receive qualified client briefs across Nigeria',
+                    'Fraogo coordinates customer intake and scope',
+                    'Showcase up to 50 portfolio photos once approved',
+                    'Transparent 10% platform mediation fee on fulfilled jobs',
+                  ].map((benefit) => (
+                    <li key={benefit} className="flex items-start gap-2.5 text-sm text-[#425063]">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#0C1829]" />
+                      {benefit}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href="/general-service/rental/register-vendor"
+                  className="btn-ink w-full justify-center py-3 text-sm"
+                  id="become-vendor-btn"
+                >
+                  Apply as a Vendor
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
             </div>
           </div>
 
-          {/* Vendor categories */}
-          <div className="text-center mb-10">
-            <h2 className="text-2xl font-black text-foreground mb-3">Vendor Categories</h2>
-            <p className="text-muted-foreground text-sm">We have verified vendors across these service types</p>
+          <div className="mb-8 text-center">
+            <h2 className="font-display text-2xl font-bold text-[#0C1829]">
+              Service Categories
+            </h2>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            {[
-              { emoji: '🏛️', label: 'Event Spaces' },
-              { emoji: '🎖️', label: 'Protocol Service' },
-              { emoji: '🍽️', label: 'Catering & Chops' },
-              { emoji: '💄', label: 'Make Up' },
-              { emoji: '✨', label: 'Other Services' },
-            ].map((cat) => (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            {categories.map((cat) => (
               <Link
                 key={cat.label}
                 href="/general-service/rental/hire-vendor"
-                className="flex flex-col items-center gap-2 p-4 bg-white rounded-xl border border-border hover:border-[#0E2A82] hover:bg-blue-50 transition-all text-center group"
+                className="waybill-sheet flex flex-col items-center gap-2.5 p-4 text-center transition hover:border-[#0C1829]"
               >
-                <span className="text-2xl">{cat.emoji}</span>
-                <span className="text-xs font-semibold text-muted-foreground group-hover:text-[#0E2A82] transition-colors">{cat.label}</span>
+                <cat.icon className="h-5 w-5 text-[#C23B11]" />
+                <span className="text-xs font-semibold text-[#0C1829]">{cat.label}</span>
               </Link>
             ))}
           </div>
@@ -124,4 +137,3 @@ export default function RentalPage() {
     </div>
   )
 }
-

@@ -8,6 +8,7 @@ export const metadata: Metadata = { title: 'Order Tracking — Admin' }
 export const dynamic = 'force-dynamic'
 
 const SERVICE_LABELS: Record<string, string> = {
+  'campus-delivery':  'Campus Delivery',
   'procurement':      'Procurement',
   'logistics-local':  'Local Transport',
   'logistics-abroad': 'Send Abroad',
@@ -16,10 +17,11 @@ const SERVICE_LABELS: Record<string, string> = {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  'Order Confirmed': 'bg-blue-100 text-blue-700',
-  'In Transit':      'bg-yellow-100 text-yellow-700',
-  'Out for Delivery':'bg-orange-100 text-orange-700',
-  'Delivered':       'bg-green-100 text-green-700',
+  'Pending Confirmation': 'bg-amber-100 text-amber-800',
+  'Order Confirmed':      'bg-blue-100 text-blue-700',
+  'In Transit':           'bg-yellow-100 text-yellow-700',
+  'Out for Delivery':     'bg-orange-100 text-orange-700',
+  'Delivered':            'bg-green-100 text-green-700',
 }
 
 export default async function AdminTrackingPage() {

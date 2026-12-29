@@ -3,6 +3,7 @@
 import { z } from 'zod'
 import { prisma } from '@/lib/db'
 import { revalidatePath } from 'next/cache'
+import { requireAdminSession } from '@/lib/auth'
 
 function slugify(text: string): string {
   return text
@@ -23,6 +24,7 @@ const postSchema = z.object({
 export type BlogPostData = z.infer<typeof postSchema>
 
 export async function createBlogPost(data: BlogPostData) {
+  await requireAdminSession()
   const parsed = postSchema.safeParse(data)
   if (!parsed.success) return { success: false, error: parsed.error.flatten().fieldErrors }
 
@@ -59,6 +61,7 @@ export async function createBlogPost(data: BlogPostData) {
 }
 
 export async function updateBlogPost(id: string, data: BlogPostData & { publish?: boolean }) {
+  await requireAdminSession()
   const parsed = postSchema.safeParse(data)
   if (!parsed.success) return { success: false, error: parsed.error.flatten().fieldErrors }
 
@@ -93,6 +96,7 @@ export async function updateBlogPost(id: string, data: BlogPostData & { publish?
 }
 
 export async function deleteBlogPost(id: string) {
+  await requireAdminSession()
   try {
     const post = await prisma.blogPost.delete({ where: { id } })
     revalidatePath('/blog')

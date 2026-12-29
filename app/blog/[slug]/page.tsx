@@ -24,7 +24,7 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound()
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white pt-16 lg:pt-[4.25rem]">
 
       {/* ── Cover ── */}
       {post.coverImage && (

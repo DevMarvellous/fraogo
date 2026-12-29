@@ -20,17 +20,18 @@ export const company = {
   longDescription: `Fraogo is a Nigerian company built to simplify how businesses and individuals
 source products, move goods, and access quality services. We handle the complexity —
 you focus on what matters.`,
-  rc: 'RC 0000000',                              // [UPDATE] Your CAC registration number
+  rc: 'RC 0000000',                              // [UPDATE] Replace with exact CAC RC digits to display in footer
+  cacVerified: true,                             // CAC-verified Nigerian business entity
   founded: '2024',                               // [UPDATE] Year the company was founded
 
   heroHeadline: 'Your Business,\nDelivered.',
   heroSubtext:
-    'From sourcing products globally to transporting goods across Nigeria and beyond — Fraogo handles everything so you can focus on growing your business.',
+    'From campus parcel deliveries across Nigeria to global product sourcing — Fraogo coordinates every handoff so you can focus on what matters.',
 
   stats: [
-    { value: '500+', label: 'Orders Fulfilled' },
-    { value: '50+',  label: 'Active Vendors'   },
-    { value: '24h',  label: 'Response Time'    },
+    { value: '14+', label: 'Active Campuses' },
+    { value: '500+', label: 'Orders Coordinated' },
+    { value: '24h', label: 'Dispatch Response' },
   ],
 }
 
@@ -40,7 +41,7 @@ export const contact = {
   address:  '[YOUR BUSINESS ADDRESS HERE]',      // [UPDATE] e.g. "12 Example Close, Garki, Abuja, FCT, Nigeria"
   phone:    '[YOUR PHONE NUMBER]',               // [UPDATE] e.g. "+234 803 000 0000"
   phone2:   '',                                  // [OPTIONAL] Second phone number
-  email:    'info@fraogo.com',                   // [UPDATE] if different from info@fraogo.com
+  email:    'hello@fraogo.com',                  // Official Fraogo business desk email
   whatsapp: '[WHATSAPP_NUMBER_DIGITS_ONLY]',     // [UPDATE] digits only, no spaces: e.g. "2348030000000"
 
   // Google Maps embed URL:

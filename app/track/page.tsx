@@ -1,208 +1,359 @@
-import { MapPin, CheckCircle2, Clock, Package, Truck, AlertCircle } from 'lucide-react'
+import {
+  MapPin,
+  CheckCircle2,
+  Clock,
+  Package,
+  Truck,
+  AlertCircle,
+  Scale,
+  ShieldCheck,
+} from 'lucide-react'
 import { lookupTracking } from '@/app/actions/tracking'
+import { lookupCampusWaybillLedger } from '@/app/actions/campusDelivery'
+import { formatNaira } from '@/content/campus'
 import { formatDateTime } from '@/lib/utils'
+import TrackPayBalanceButton from '@/components/campus/TrackPayBalanceButton'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Track Your Order',
-  description: 'Enter your Fraogo tracking number to see the real-time status of your delivery or shipment.',
+  title: 'Track Waybill & Pay Balance',
+  description:
+    'Enter your Fraogo waybill reference to check parcel transit updates, verified scale weight, and settle any open balance online.',
 }
 
+export const dynamic = 'force-dynamic'
+
 const SERVICE_LABELS: Record<string, string> = {
-  'procurement':       'Procurement Order',
-  'logistics-local':   'Local Transport',
-  'logistics-abroad':  'International Shipment',
-  'supply':            'Supply Order',
-  'vendor-service':    'Service Request',
+  'campus-delivery': 'Student Campus Waybill',
+  procurement: 'Procurement Order',
+  'logistics-local': 'Local Transport',
+  'logistics-abroad': 'International Shipment',
+  supply: 'Supply Order',
+  'vendor-service': 'Vendor Service Request',
 }
 
 const STATUS_ICONS: Record<string, typeof CheckCircle2> = {
+  'Pending Confirmation': Clock,
+  'Awaiting Online Payment': Clock,
+  'Pay on Delivery — Logged': Clock,
   'Order Confirmed': CheckCircle2,
-  'In Transit':      Truck,
+  'In Transit': Truck,
+  'At Campus Gate — Ready for Collection': Package,
   'Out for Delivery': Package,
-  'Delivered':       CheckCircle2,
+  Delivered: CheckCircle2,
 }
 
-interface Props { searchParams: Promise<{ ref?: string }> }
+interface Props {
+  searchParams: Promise<{ ref?: string; payment?: string }>
+}
 
 export default async function TrackPage({ searchParams }: Props) {
-  const { ref } = await searchParams
+  const { ref, payment } = await searchParams
   const trackingNumber = ref?.trim().toUpperCase()
 
   let record: Awaited<ReturnType<typeof lookupTracking>> = null
+  let campusLedger: Awaited<ReturnType<typeof lookupCampusWaybillLedger>> = null
   let notFound = false
 
   if (trackingNumber) {
-    record = await lookupTracking(trackingNumber)
+    ;[record, campusLedger] = await Promise.all([
+      lookupTracking(trackingNumber),
+      lookupCampusWaybillLedger(trackingNumber),
+    ])
     if (!record) notFound = true
   }
 
   const isDelivered = record?.currentStatus?.toLowerCase().includes('delivered')
 
   return (
-    <div className="min-h-screen" style={{ background: '#F5F7FF' }}>
-
-      {/* ── Header ── */}
+    <div className="min-h-screen bg-[#F5F2EA]">
+      {/* Dark Maritime Dispatch Header */}
       <div className="page-header">
-        <div className="section-container pt-10">
-          <p className="text-xs font-bold uppercase tracking-widest mb-3 text-blue-300">Real-Time Tracking</p>
-          <h1 className="text-4xl lg:text-5xl font-black mb-4 leading-tight flex items-center gap-3">
-            <MapPin className="w-10 h-10 text-blue-200" />
-            Track Your Order
+        <div className="section-container">
+          <h1 className="flex items-center gap-3 font-display text-3xl font-extrabold text-[#F5F2EA] sm:text-5xl">
+            <MapPin className="h-8 w-8 text-[#F69373] sm:h-10 sm:w-10" />
+            Waybill &amp; Ledger Lookup
           </h1>
-          <p className="text-white/65 max-w-xl text-base leading-relaxed">
-            Enter the tracking number we sent you to see the current status of your delivery or shipment.
+          <p className="mt-3 max-w-xl text-base leading-relaxed text-[#C1CDDF]">
+            Inspect live parcel movement, verified intake scale weight, and pay any open COD or
+            weight-variance balance online.
           </p>
         </div>
       </div>
 
       <div className="section-container py-12">
-        <div className="max-w-2xl mx-auto">
-
-          {/* ── Search Box ── */}
-          <div className="bg-white rounded-2xl shadow-soft border border-gray-100 p-6 mb-8">
-            <form method="get" action="/track" className="flex flex-col sm:flex-row gap-3">
+        <div className="mx-auto max-w-3xl space-y-6">
+          {/* Search Bar */}
+          <div className="waybill-sheet p-6">
+            <form method="get" action="/track" className="flex flex-col gap-3 sm:flex-row">
               <input
                 name="ref"
                 type="text"
                 defaultValue={ref ?? ''}
-                placeholder="Enter tracking number — e.g. FRG-AB2X7K9M"
-                className="form-input flex-1"
+                placeholder="Enter waybill code — e.g. FRG-AB2X7K9M"
+                className="form-input flex-1 font-mono"
                 autoFocus={!ref}
               />
-              <button type="submit" className="btn-primary px-6 py-3 rounded-xl text-sm whitespace-nowrap">
-                Track Order
+              <button
+                type="submit"
+                className="btn-ink whitespace-nowrap px-6 py-3 text-sm"
+              >
+                Lookup waybill
               </button>
             </form>
-            <p className="text-xs text-gray-400 mt-3">
-              Your tracking number was included in the confirmation email we sent after your order was confirmed.
-            </p>
           </div>
 
-          {/* ── Results ── */}
+          {payment === 'success' && (
+            <div className="flex items-center gap-3 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-semibold text-emerald-900">
+              <ShieldCheck className="h-5 w-5 flex-shrink-0 text-[#0D6E4F]" />
+              Payment confirmed and credited to your waybill ledger.
+            </div>
+          )}
+
+          {payment === 'cancelled' && (
+            <div className="flex items-center gap-3 rounded-xl border border-[#DDD5C5] bg-white p-4 text-sm text-[#475467]">
+              <Clock className="h-5 w-5 flex-shrink-0 text-[#C23B11]" />
+              Online payment was not completed. Your waybill remains active — you can pay online
+              below or settle on delivery.
+            </div>
+          )}
+
+          {/* Not Found */}
           {notFound && (
-            <div className="bg-white rounded-2xl shadow-soft border border-red-100 p-8 text-center">
-              <AlertCircle className="w-12 h-12 mx-auto mb-4 text-red-400" />
-              <h2 className="text-xl font-black text-gray-900 mb-2">Tracking Number Not Found</h2>
-              <p className="text-sm text-gray-500 leading-relaxed mb-6">
-                We couldn&apos;t find a record for <strong>{trackingNumber}</strong>. Please check the number and try again.
-                If the issue persists, contact us with your order details.
+            <div className="waybill-sheet p-8 text-center">
+              <AlertCircle className="mx-auto mb-4 h-11 w-11 text-[#C23B11]" />
+              <h2 className="font-display text-xl font-bold text-[#0C1829]">
+                Waybill code not found
+              </h2>
+              <p className="mx-auto mt-2 mb-6 max-w-md text-sm leading-relaxed text-[#475467]">
+                No record matched <strong className="font-mono">{trackingNumber}</strong>. Double-check
+                the characters (including <span className="font-mono">FRG-</span>) or reach our
+                desk.
               </p>
-              <Link href="/contact" className="btn-primary px-6 py-3 rounded-xl text-sm inline-flex items-center gap-2">
-                Contact Support
+              <Link href="/contact" className="btn-primary px-6 py-3 text-sm">
+                Contact operations desk
               </Link>
             </div>
           )}
 
           {record && (
             <>
-              {/* ── Summary Card ── */}
-              <div className="bg-white rounded-2xl shadow-soft border border-gray-100 p-6 mb-6">
-                <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
-                  <div>
-                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Tracking Number</p>
-                    <p className="text-2xl font-black text-gray-900 tracking-wider font-mono">{record.trackingNumber}</p>
+              {/* Waybill Summary Sheet */}
+              <div className="waybill-sheet overflow-hidden">
+                <div className="bg-[#0C1829] px-6 py-5 text-[#F5F2EA]">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AA9BF]">
+                        Waybill Reference
+                      </p>
+                      <p className="mt-1 font-mono text-2xl font-bold tracking-wider text-white tabular-nums">
+                        {record.trackingNumber}
+                      </p>
+                    </div>
+                    <span
+                      className={`status-badge px-3.5 py-1.5 text-xs ${
+                        isDelivered
+                          ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/30'
+                          : 'bg-white/12 text-[#F5F2EA] border border-white/15'
+                      }`}
+                    >
+                      {record.currentStatus}
+                    </span>
                   </div>
-                  <span
-                    className={`status-badge text-sm px-4 py-1.5 ${isDelivered ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}
-                  >
-                    {record.currentStatus}
-                  </span>
                 </div>
 
-                <div className="grid sm:grid-cols-3 gap-4 pt-5 border-t border-gray-100 text-sm">
+                <div className="grid gap-4 p-6 text-sm sm:grid-cols-3">
                   <div>
-                    <p className="text-xs text-gray-400 font-bold uppercase tracking-wide mb-1">Service Type</p>
-                    <p className="font-semibold text-gray-800">{SERVICE_LABELS[record.serviceType] ?? record.serviceType}</p>
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-[#5C6675]">
+                      Service Desk
+                    </p>
+                    <p className="mt-1 font-semibold text-[#0C1829]">
+                      {SERVICE_LABELS[record.serviceType] ?? record.serviceType}
+                    </p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-400 font-bold uppercase tracking-wide mb-1">Customer</p>
-                    <p className="font-semibold text-gray-800">{record.customerName}</p>
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-[#5C6675]">
+                      Recipient / Client
+                    </p>
+                    <p className="mt-1 font-semibold text-[#0C1829]">{record.customerName}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-400 font-bold uppercase tracking-wide mb-1">Description</p>
-                    <p className="font-semibold text-gray-800 line-clamp-2">{record.description}</p>
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-[#5C6675]">
+                      Manifest Summary
+                    </p>
+                    <p className="mt-1 font-semibold text-[#0C1829]">{record.description}</p>
                   </div>
                 </div>
               </div>
 
-              {/* ── Timeline ── */}
-              <div className="bg-white rounded-2xl shadow-soft border border-gray-100 p-6">
-                <h2 className="font-black text-gray-900 mb-6 flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-[#1B4AD4]" />
-                  Status Timeline
+              {/* Campus Waybill Weight & Payment Ledger (if campus-delivery) */}
+              {campusLedger && (
+                <div className="waybill-sheet p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="flex items-center gap-2 font-display text-lg font-bold text-[#0C1829]">
+                      <Scale className="h-5 w-5 text-[#C23B11]" />
+                      Scale Weight &amp; Settlement Ledger
+                    </h2>
+                    <span
+                      className={`stamp-pill border ${
+                        campusLedger.computedPaymentStatus === 'paid'
+                          ? 'border-emerald-300 bg-emerald-50 text-[#0D6E4F]'
+                          : campusLedger.computedPaymentStatus === 'partial_due'
+                            ? 'border-amber-300 bg-amber-50 text-amber-900'
+                            : 'border-[#DAD2C2] bg-[#FAF8F3] text-[#0C1829]'
+                      }`}
+                    >
+                      {campusLedger.computedPaymentStatus === 'paid'
+                        ? 'PAID IN FULL'
+                        : campusLedger.computedPaymentStatus === 'partial_due'
+                          ? 'WEIGHT BALANCE DUE'
+                          : campusLedger.paymentMethod === 'pay_on_delivery'
+                            ? 'PAY ON DELIVERY'
+                            : 'AWAITING PAYMENT'}
+                    </span>
+                  </div>
+
+                  <div className="mt-5 grid gap-4 rounded-xl border border-[#E2DACB] bg-[#FAF8F3] p-4 sm:grid-cols-4">
+                    <div>
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-[#5C6675]">
+                        Declared Weight
+                      </p>
+                      <p className="mt-1 font-mono text-base font-bold text-[#0C1829] tabular-nums">
+                        {campusLedger.weightKg} kg
+                      </p>
+                    </div>
+                    <div>
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-[#5C6675]">
+                        Scale Weight
+                      </p>
+                      <p className="mt-1 font-mono text-base font-bold text-[#0C1829] tabular-nums">
+                        {campusLedger.verifiedWeightKg
+                          ? `${campusLedger.verifiedWeightKg} kg`
+                          : 'Pending intake'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-[#5C6675]">
+                        Amount Paid
+                      </p>
+                      <p className="mt-1 font-mono text-base font-bold text-[#0D6E4F] tabular-nums">
+                        {formatNaira(campusLedger.amountPaid)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-[#5C6675]">
+                        Balance Due
+                      </p>
+                      <p className="mt-1 font-mono text-base font-bold text-[#C23B11] tabular-nums">
+                        {formatNaira(campusLedger.balanceDue)}
+                      </p>
+                    </div>
+                  </div>
+
+                  {campusLedger.balanceDue > 0 && campusLedger.status !== 'cancelled' && (
+                    <div className="mt-5 flex flex-col justify-between gap-4 border-t border-[#ECE6DA] pt-5 sm:flex-row sm:items-center">
+                      <p className="text-xs leading-relaxed text-[#475467]">
+                        Parents or students can settle this balance online now via instant transfer
+                        or card, or pay at <strong>{campusLedger.campusDropoffPoint}</strong>.
+                      </p>
+                      <TrackPayBalanceButton
+                        trackingNumber={campusLedger.trackingNumber}
+                        balanceDue={campusLedger.balanceDue}
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Status Timeline */}
+              <div className="waybill-sheet p-6">
+                <h2 className="mb-6 flex items-center gap-2 font-display text-lg font-bold text-[#0C1829]">
+                  <Clock className="h-5 w-5 text-[#C23B11]" />
+                  Movement Timeline
                 </h2>
 
                 {record.updates.length === 0 ? (
-                  <p className="text-sm text-gray-400">No updates yet. Check back soon.</p>
+                  <p className="text-sm text-[#526073]">No dispatch events logged yet.</p>
                 ) : (
-                  <ol className="space-y-0">
-                    {record.updates.slice().reverse().map((update, i) => {
-                      const Icon = STATUS_ICONS[update.status] ?? CheckCircle2
-                      const isLatest = i === 0
-                      return (
-                        <li key={update.id} className={`timeline-step pb-6 last:pb-0 ${isLatest ? 'done' : ''}`}>
-                          {/* Icon */}
-                          <div
-                            className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 border-2 z-10 ${
-                              isLatest
-                                ? 'bg-[#1B4AD4] border-[#1B4AD4] text-white'
-                                : 'bg-white border-gray-200 text-gray-300'
-                            }`}
+                  <ol>
+                    {record.updates
+                      .slice()
+                      .reverse()
+                      .map((update, i) => {
+                        const Icon = STATUS_ICONS[update.status] ?? CheckCircle2
+                        const isLatest = i === 0
+                        return (
+                          <li
+                            key={update.id}
+                            className={`timeline-step pb-6 last:pb-0 ${isLatest ? 'done' : ''}`}
                           >
-                            <Icon className="w-4 h-4" />
-                          </div>
-
-                          {/* Content */}
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2 mb-1">
-                              <p className={`text-sm font-black ${isLatest ? 'text-[#1B4AD4]' : 'text-gray-500'}`}>
-                                {update.status}
-                              </p>
-                              {isLatest && (
-                                <span className="text-xs font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">Latest</span>
-                              )}
+                            <div
+                              className={`z-10 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border-2 ${
+                                isLatest
+                                  ? 'border-[#C23B11] bg-[#C23B11] text-white'
+                                  : 'border-[#DAD2C2] bg-white text-[#7A8494]'
+                              }`}
+                            >
+                              <Icon className="h-4 w-4" />
                             </div>
-                            {update.note && (
-                              <p className="text-sm text-gray-500 mb-1 leading-relaxed">{update.note}</p>
-                            )}
-                            {update.location && (
-                              <p className="text-xs text-gray-400 flex items-center gap-1">
-                                <MapPin className="w-3 h-3" /> {update.location}
+
+                            <div className="min-w-0">
+                              <div className="mb-1 flex flex-wrap items-center gap-2">
+                                <p
+                                  className={`text-sm font-bold ${
+                                    isLatest ? 'text-[#0C1829]' : 'text-[#526073]'
+                                  }`}
+                                >
+                                  {update.status}
+                                </p>
+                                {isLatest && (
+                                  <span className="rounded bg-[#FDF1EC] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#C23B11]">
+                                    Latest
+                                  </span>
+                                )}
+                              </div>
+                              {update.note && (
+                                <p className="mb-1 text-sm leading-relaxed text-[#475467]">
+                                  {update.note}
+                                </p>
+                              )}
+                              {update.location && (
+                                <p className="flex items-center gap-1 text-xs text-[#5C6675]">
+                                  <MapPin className="h-3 w-3 text-[#C23B11]" /> {update.location}
+                                </p>
+                              )}
+                              <p className="mt-1 font-mono text-xs text-[#7A8494]">
+                                {formatDateTime(update.createdAt)}
                               </p>
-                            )}
-                            <p className="text-xs text-gray-300 mt-1">{formatDateTime(update.createdAt)}</p>
-                          </div>
-                        </li>
-                      )
-                    })}
+                            </div>
+                          </li>
+                        )
+                      })}
                   </ol>
                 )}
               </div>
 
-              {/* Help */}
-              <p className="text-center text-sm text-gray-400 mt-6">
-                Questions about your order?{' '}
-                <Link href="/contact" className="text-[#1B4AD4] underline font-semibold">Contact us</Link>
+              <p className="text-center text-sm text-[#526073]">
+                Need assistance with this waybill?{' '}
+                <Link href="/contact" className="font-bold text-[#C23B11] underline">
+                  Contact operations desk
+                </Link>
               </p>
             </>
           )}
 
-          {/* ── No search yet ── */}
           {!ref && (
-            <div className="bg-white rounded-2xl shadow-soft border border-gray-100 p-10 text-center">
-              <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5" style={{ background: '#EEF2FF' }}>
-                <MapPin className="w-8 h-8" style={{ color: '#1B4AD4' }} />
+            <div className="waybill-sheet p-10 text-center">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FAF8F3] border border-[#DAD2C2]">
+                <MapPin className="h-7 w-7 text-[#C23B11]" />
               </div>
-              <h2 className="text-xl font-black text-gray-900 mb-2">Enter Your Tracking Number</h2>
-              <p className="text-sm text-gray-500 leading-relaxed max-w-sm mx-auto">
-                Your tracking number was provided to you after your order was confirmed by our team.
-                It looks like: <span className="font-mono font-bold text-[#1B4AD4]">FRG-AB2X7K9M</span>
-              </p>
-              <p className="text-sm text-gray-400 mt-6">
-                Don&apos;t have one?{' '}
-                <Link href="/contact" className="text-[#1B4AD4] underline font-semibold">Contact us</Link>
+              <h2 className="font-display text-xl font-bold text-[#0C1829]">
+                Enter a Fraogo Waybill Reference
+              </h2>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-[#475467]">
+                Your waybill reference was issued right after booking and looks like{' '}
+                <span className="font-mono font-bold text-[#0C1829]">FRG-9BD2JU9Q</span>.
               </p>
             </div>
           )}

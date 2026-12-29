@@ -48,6 +48,14 @@ export async function verifyAdminSession(): Promise<{ email: string } | null> {
   }
 }
 
+export async function requireAdminSession(): Promise<{ email: string }> {
+  const session = await verifyAdminSession()
+  if (!session) {
+    throw new Error('Unauthorized')
+  }
+  return session
+}
+
 // ─── Verify session from Request (Middleware) ─────────────────────────────────
 export async function verifyAdminSessionFromRequest(
   request: NextRequest

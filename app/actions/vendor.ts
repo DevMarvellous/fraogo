@@ -8,6 +8,7 @@ import {
   sendVendorApprovalWithMagicLink,
 } from '@/lib/email'
 import { revalidatePath } from 'next/cache'
+import { requireAdminSession } from '@/lib/auth'
 
 const vendorSchema = z.object({
   businessName: z.string().min(2, 'Business name is required'),
@@ -76,6 +77,7 @@ export async function registerVendor(data: VendorFormData) {
 }
 
 export async function approveVendor(vendorId: string) {
+  await requireAdminSession()
   try {
     const vendor = await prisma.vendor.findUnique({ where: { id: vendorId } })
     if (!vendor) return { success: false, error: 'Vendor not found' }
@@ -113,6 +115,7 @@ export async function approveVendor(vendorId: string) {
 }
 
 export async function rejectVendor(vendorId: string) {
+  await requireAdminSession()
   try {
     await prisma.vendor.update({ where: { id: vendorId }, data: { status: 'rejected' } })
     revalidatePath('/admin/vendors')
@@ -124,6 +127,7 @@ export async function rejectVendor(vendorId: string) {
 }
 
 export async function getVendors(status?: string) {
+  await requireAdminSession()
   return prisma.vendor.findMany({
     where: status ? { status } : undefined,
     include: { portfolioImages: true, _count: { select: { requests: true } } },
